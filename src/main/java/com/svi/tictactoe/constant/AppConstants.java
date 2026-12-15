@@ -7,12 +7,13 @@ public final class AppConstants {
     }
 
     public static final String DEFAULT_RECORDS_PATH = "/records";
-
+    public static final String FILE_EXTENSION = ".txt";
     public static final String FIELD_DELIMITER = ",";
     public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
     public static final int FIRST_CELL = 0;
     public static final int LAST_CELL = 8;
+    public static final int BOARD_SIZE = 9;
 
     public static final int MAX_NAME_LENGTH = 12;
 
