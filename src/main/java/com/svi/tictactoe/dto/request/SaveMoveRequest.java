@@ -10,10 +10,6 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-/**
- * Body of POST /api/v1/games/save.
- * The annotations are the rules each field must follow.
- */
 public class SaveMoveRequest {
 
     // required, must be a UUID
