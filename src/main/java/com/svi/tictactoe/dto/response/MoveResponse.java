@@ -22,4 +22,51 @@ public class MoveResponse {
         this.datesave = datesave;
     }
 
+    public String getGameid() {
+        return gameid;
+    }
+
+    public void setGameid(String gameid) {
+        this.gameid = gameid;
+    }
+
+    public String getPlayerid() {
+        return playerid;
+    }
+
+    public void setPlayerid(String playerid) {
+        this.playerid = playerid;
+    }
+
+    public String getPlayerName() {
+        return playerName;
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
+    }
+
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public void setSymbol(String symbol) {
+        this.symbol = symbol;
+    }
+
+    public int getLocation() {
+        return location;
+    }
+
+    public void setLocation(int location) {
+        this.location = location;
+    }
+
+    public String getDatesave() {
+        return datesave;
+    }
+
+    public void setDatesave(String datesave) {
+        this.datesave = datesave;
+    }
 }

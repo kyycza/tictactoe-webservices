@@ -16,7 +16,7 @@ public final class ErrorMessages {
     public static final String PLAYERID_INVALID = "playerid must be a UUID.";
     public static final String PLAYERNAME_REQUIRED = "playerName is required.";
     public static final String PLAYERNAME_INVALID = "playerName cannot contain commas or line breaks.";
-    public static final String PLAYERNAME_TOO_LONG = "playerName can have at most 50 characters.";
+    public static final String PLAYERNAME_TOO_LONG = "playerName can have at most 12 characters.";
     public static final String SYMBOL_REQUIRED = "symbol is required.";
     public static final String SYMBOL_INVALID = "symbol must be X or O.";
     public static final String LOCATION_REQUIRED = "location is required.";
