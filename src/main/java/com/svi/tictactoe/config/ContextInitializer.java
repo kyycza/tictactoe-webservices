@@ -11,9 +11,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebListener
 public class ContextInitializer implements ServletContextListener {
+
+    private static final Logger LOG = Logger.getLogger(ContextInitializer.class.getName());
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -24,12 +28,12 @@ public class ContextInitializer implements ServletContextListener {
         context.setAttribute(ContextKeys.RECORDS_PATH, recordsPath.toString());
         createFolder(recordsPath); // create the folder if it doesnt exist
 
-        System.out.println("TicTacToe records folder: " + recordsPath);
+        LOG.info("TicTacToe records folder: " + recordsPath);
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) { //called when the app stops or redeployed
-        System.out.println("TicTacToe web service stopped.");
+        LOG.info("TicTacToe web service stopped.");
     }
 
     private Path readRecordsPath(ServletContext context) {
@@ -44,7 +48,7 @@ public class ContextInitializer implements ServletContextListener {
         try {
             Files.createDirectories(folder);
         } catch (IOException e) {
-            System.out.println("Could not create the records folder " + folder);
+            LOG.log(Level.WARNING,"Could not create the records folder " + folder, e);
         }
     }
 }
