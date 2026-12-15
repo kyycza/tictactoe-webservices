@@ -7,4 +7,15 @@ public final class AppConstants {
     }
 
     public static final String DEFAULT_RECORDS_PATH = "/records";
+
+    public static final int FIRST_CELL = 0;
+    public static final int LAST_CELL = 8;
+
+    public static final int MAX_NAME_LENGTH = 12;
+
+    public static final String UUID_REGEX =
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
+    public static final String SYMBOL_REGEX = "^[XO]$";
+    public static final String DATE_REGEX = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$";
+    public static final String NAME_REGEX = "^[^,\\r\\n]+$";
 }
