@@ -16,7 +16,8 @@ import java.util.logging.Logger;
  * Catches every exception the other mappers don't, so every response still has a "msg".
  *  - body is not JSON / wrong type (e.g. "location": "four")  -> 400 Record could not be saved.
  *  - unknown path                                             -> 404 Path not found.
- *  - wrong method (e.g. GET /games/save)                      -> 405 Method not allowed.
+ *  - wrong method (e.g. PUT /games/save)                      -> 405 Method not allowed.
+ *  - body is not sent as JSON (e.g. Content-Type: text/plain) -> 415 Unsupported media type.
  *  - anything else                                            -> 500 The server ran into an unexpected exception.
  */
 @Provider
@@ -39,8 +40,11 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
                 return ErrorResponseBuilder.build(Response.Status.METHOD_NOT_ALLOWED,
                         ResponseMessages.METHOD_NOT_ALLOWED, (String) null);
             }
-            if (status == Response.Status.BAD_REQUEST.getStatusCode()
-                    || status == Response.Status.UNSUPPORTED_MEDIA_TYPE.getStatusCode()) {
+            if (status == Response.Status.UNSUPPORTED_MEDIA_TYPE.getStatusCode()) {
+                return ErrorResponseBuilder.build(Response.Status.UNSUPPORTED_MEDIA_TYPE,
+                        ResponseMessages.UNSUPPORTED_MEDIA_TYPE, (String) null);
+            }
+            if (status == Response.Status.BAD_REQUEST.getStatusCode()) {
                 return ErrorResponseBuilder.build(Response.Status.BAD_REQUEST,
                         ResponseMessages.RECORD_NOT_SAVED, ErrorMessages.BODY_INVALID);
             }

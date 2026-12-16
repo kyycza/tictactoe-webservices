@@ -14,6 +14,7 @@ public final class ResponseMessages {
     public static final String INVALID_REQUEST = "Invalid request.";
     public static final String PATH_NOT_FOUND = "Path not found.";
     public static final String METHOD_NOT_ALLOWED = "Method not allowed.";
+    public static final String UNSUPPORTED_MEDIA_TYPE = "Unsupported media type.";
 
     public static final String SERVICE_UP = "Service is running.";
 }
