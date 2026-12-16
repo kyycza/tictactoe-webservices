@@ -1,4 +1,4 @@
-package com.svi.mappers;
+package com.svi.mapper;
 
 import com.svi.dto.response.ErrorResponse;
 
@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Builds the JSON error responses returned by the exception mappers.
+ * Builds the JSON error responses returned by the exception mapper.
  */
 final class ErrorResponseBuilder {
 
@@ -23,7 +23,7 @@ final class ErrorResponseBuilder {
     }
 
     static Response build(Response.Status status, String msg, String detail) {
-        List<String> details = detail == null ? Collections.<String>emptyList() : Collections.singletonList(detail);
+        List<String> details = detail == null ? Collections.emptyList() : Collections.singletonList(detail);
         return build(status, msg, details);
     }
 }

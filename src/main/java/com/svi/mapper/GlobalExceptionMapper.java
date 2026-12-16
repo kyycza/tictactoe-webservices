@@ -1,4 +1,4 @@
-package com.svi.mappers;
+package com.svi.mapper;
 
 import com.svi.constant.ErrorMessages;
 import com.svi.constant.ResponseMessages;
@@ -13,7 +13,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Catches every exception the other mappers don't, so every response still has a "msg".
+ * Catches every exception the other mapper don't, so every response still has a "msg".
  *  - body is not JSON / wrong type (e.g. "location": "four")  -> 400 Record could not be saved.
  *  - unknown path                                             -> 404 Path not found.
  *  - wrong method (e.g. PUT /games/save)                      -> 405 Method not allowed.

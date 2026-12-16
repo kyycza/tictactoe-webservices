@@ -1,4 +1,4 @@
-package com.svi.mappers;
+package com.svi.mapper;
 
 import com.svi.constant.ResponseMessages;
 import com.svi.exceptions.StorageException;
