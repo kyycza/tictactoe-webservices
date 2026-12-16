@@ -6,7 +6,7 @@ public final class AppConstants {
     private AppConstants() {
     }
 
-    public static final String DEFAULT_RECORDS_PATH = "/records";
+    public static final String DEFAULT_RECORDS_PATH = "records";
     public static final String DOMAIN_DIR_PROPERTY = "com.sun.aas.instanceRoot"; // Payara's domain1 folder
     public static final String FILE_EXTENSION = ".txt";
     public static final String FIELD_DELIMITER = ",";
