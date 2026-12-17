@@ -205,7 +205,8 @@ is recognized by its lines, which have commas.
 }
 ```
 
-Lists every player found in the game files, with the name they last played under, sorted by name.
+Lists every player found in the game files, with the name they last played under. The most recently
+active player comes first.
 
 Both list endpoints answer:
 

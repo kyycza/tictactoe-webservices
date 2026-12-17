@@ -26,7 +26,6 @@ public class PlayerServiceImpl implements PlayerService {
     private final PlayerRepository playerRepository;
     private final GameRepository gameRepository;
 
-    /** Needed by CDI to create its proxy; Payara then uses the @Inject constructor. */
     protected PlayerServiceImpl() {
         this.playerRepository = null;
         this.gameRepository = null;
@@ -38,7 +37,6 @@ public class PlayerServiceImpl implements PlayerService {
         this.gameRepository = gameRepository;
     }
 
-    /** The game IDs in <playerid>.txt. */
     @Override
     public ApiResponse<GameResponse> getGames(String playerid) {
         List<String> gameIds = playerRepository.findGameIdsByPlayerId(playerid)
@@ -51,21 +49,26 @@ public class PlayerServiceImpl implements PlayerService {
         return new ApiResponse<>(list, ResponseMessages.RECORDS_FOUND);
     }
 
-    /** Every player found in the game files, with the name they last played under, sorted by name. */
     @Override
     public ApiResponse<PlayerResponse> getPlayers() {
-        Map<String, String> names = new HashMap<>(); // playerid -> playerName
+        Map<String, String> names = new HashMap<>();
+        Map<String, String> lastPlayed = new HashMap<>();
         for (String gameid : gameRepository.findAllGameIds()) {
             for (Move move : gameRepository.findMovesByGameId(gameid).orElse(new ArrayList<>())) {
-                names.put(move.getPlayerid(), move.getPlayerName());
+                String newest = lastPlayed.get(move.getPlayerid());
+                if (newest == null || move.getDatesave().compareTo(newest) > 0) {
+                    lastPlayed.put(move.getPlayerid(), move.getDatesave());
+                    names.put(move.getPlayerid(), move.getPlayerName());
+                }
             }
         }
         if (names.isEmpty()) {
             throw new RecordNotFoundException(ErrorMessages.NO_PLAYERS);
         }
-        List<PlayerResponse> list = names.entrySet().stream()
-                .map(entry -> new PlayerResponse(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(PlayerResponse::getPlayerName, String.CASE_INSENSITIVE_ORDER))
+        List<PlayerResponse> list = names.keySet().stream()
+                .sorted(Comparator.comparing((String playerid) -> lastPlayed.get(playerid)).reversed()
+                        .thenComparing(playerid -> names.get(playerid), String.CASE_INSENSITIVE_ORDER))
+                .map(playerid -> new PlayerResponse(playerid, names.get(playerid)))
                 .collect(Collectors.toList());
         return new ApiResponse<>(list, ResponseMessages.RECORDS_FOUND);
     }
