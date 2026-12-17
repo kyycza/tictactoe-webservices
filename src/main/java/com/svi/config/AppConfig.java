@@ -12,9 +12,10 @@ import java.nio.file.Paths;
 @ApplicationScoped
 public class AppConfig {
 
-    private Path recordsPath;
+    private final Path recordsPath;
 
     protected AppConfig() {
+        this.recordsPath = null;
     }
 
     // payara calls this one and gives it the whiteboard
