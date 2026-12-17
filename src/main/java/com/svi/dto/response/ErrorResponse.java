@@ -1,6 +1,5 @@
 package com.svi.dto.response;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
