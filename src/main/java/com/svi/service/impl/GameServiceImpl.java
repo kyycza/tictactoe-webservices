@@ -4,17 +4,18 @@ import com.svi.constant.ErrorMessages;
 import com.svi.constant.ResponseMessages;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.ApiResponse;
+import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.MessageResponse;
 import com.svi.dto.response.MoveResponse;
 import com.svi.exceptions.InvalidMoveException;
 import com.svi.exceptions.RecordNotFoundException;
+import com.svi.mapper.MoveConverter;
 import com.svi.model.Move;
 import com.svi.repository.GameRepository;
 import com.svi.repository.PlayerRepository;
 import com.svi.service.GameService;
 import com.svi.utils.DateUtils;
 import com.svi.utils.GameRules;
-import com.svi.utils.MoveConverter;
 
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -26,11 +27,13 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class GameServiceImpl implements GameService {
 
-    private GameRepository gameRepository;
-    private PlayerRepository playerRepository;
+    private final GameRepository gameRepository;
+    private final PlayerRepository playerRepository;
 
-    /** Needed by CDI. */
+    /** Needed by CDI to create its proxy; Payara then uses the @Inject constructor. */
     protected GameServiceImpl() {
+        this.gameRepository = null;
+        this.playerRepository = null;
     }
 
     @Inject
@@ -50,6 +53,7 @@ public class GameServiceImpl implements GameService {
             throw new InvalidMoveException(ErrorMessages.DATESAVE_INVALID);
         }
         Move move = MoveConverter.toModel(request);
+        checkIds(move);
         List<Move> savedMoves = gameRepository.findMovesByGameId(move.getGameid()).orElse(new ArrayList<>());
 
         checkMove(move, savedMoves);
@@ -59,7 +63,6 @@ public class GameServiceImpl implements GameService {
         return new MessageResponse(ResponseMessages.RECORD_SAVED);
     }
 
-    /** The moves of a game, oldest first (ascending datesave). */
     @Override
     public ApiResponse<MoveResponse> getMoves(String gameid) {
         List<Move> moves = gameRepository.findMovesByGameId(gameid)
@@ -73,7 +76,35 @@ public class GameServiceImpl implements GameService {
         return new ApiResponse<>(list, ResponseMessages.RECORDS_FOUND);
     }
 
+    @Override
+    public ApiResponse<GameResponse> getGames() {
+        List<String> gameIds = gameRepository.findAllGameIds();
+        if (gameIds.isEmpty()) {
+            throw new RecordNotFoundException(ErrorMessages.NO_GAMES);
+        }
+        List<GameResponse> list = gameIds.stream()
+                .map(GameResponse::new)
+                .collect(Collectors.toList());
+        return new ApiResponse<>(list, ResponseMessages.RECORDS_FOUND);
+    }
+
     /** Throws InvalidMoveException if the move breaks a Tic Tac Toe rule. */
+    /**
+     * Game files and player files are both <id>.txt in the same folder,
+     * so the same ID must never be used for a game and a player.
+     */
+    private void checkIds(Move move) {
+        if (move.getGameid().equalsIgnoreCase(move.getPlayerid())) {
+            throw new InvalidMoveException(ErrorMessages.SAME_IDS);
+        }
+        if (playerRepository.isPlayer(move.getGameid())) {
+            throw new InvalidMoveException(ErrorMessages.GAMEID_USED_BY_PLAYER);
+        }
+        if (gameRepository.isGame(move.getPlayerid())) {
+            throw new InvalidMoveException(ErrorMessages.PLAYERID_USED_BY_GAME);
+        }
+    }
+
     private void checkMove(Move move, List<Move> savedMoves) {
         String gameid = move.getGameid();
 
