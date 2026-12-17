@@ -4,6 +4,7 @@ import com.svi.constant.AppConstants;
 import com.svi.constant.ErrorMessages;
 import com.svi.dto.response.ApiResponse;
 import com.svi.dto.response.GameResponse;
+import com.svi.dto.response.PlayerResponse;
 import com.svi.service.PlayerService;
 
 import javax.inject.Inject;
@@ -18,14 +19,22 @@ import javax.ws.rs.core.Response;
 @Path("/v1/players")
 public class PlayerController {
 
-    private PlayerService playerService;
+    private final PlayerService playerService;
 
     public PlayerController() {
+        this.playerService = null;
     }
 
     @Inject
     public PlayerController(PlayerService playerService) {
         this.playerService = playerService;
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getPlayers() {
+        ApiResponse<PlayerResponse> response = playerService.getPlayers();
+        return Response.status(Response.Status.OK).entity(response).build();
     }
 
     @GET

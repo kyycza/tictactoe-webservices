@@ -1,4 +1,4 @@
-package com.svi.utils;
+package com.svi.mapper;
 
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.MoveResponse;

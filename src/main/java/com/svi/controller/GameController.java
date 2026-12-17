@@ -4,6 +4,7 @@ import com.svi.constant.AppConstants;
 import com.svi.constant.ErrorMessages;
 import com.svi.dto.request.SaveMoveRequest;
 import com.svi.dto.response.ApiResponse;
+import com.svi.dto.response.GameResponse;
 import com.svi.dto.response.MessageResponse;
 import com.svi.dto.response.MoveResponse;
 import com.svi.service.GameService;
@@ -24,9 +25,10 @@ import javax.ws.rs.core.Response;
 @Path("/v1/games")
 public class GameController {
 
-    private GameService gameService;
+    private final GameService gameService;
 
     public GameController() {
+        this.gameService = null;
     }
 
     @Inject
@@ -40,6 +42,13 @@ public class GameController {
     @Produces(MediaType.APPLICATION_JSON)
     public Response saveMove(@NotNull(message = ErrorMessages.BODY_REQUIRED) @Valid SaveMoveRequest request) {
         MessageResponse response = gameService.saveMove(request);
+        return Response.status(Response.Status.OK).entity(response).build();
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getGames() {
+        ApiResponse<GameResponse> response = gameService.getGames();
         return Response.status(Response.Status.OK).entity(response).build();
     }
 

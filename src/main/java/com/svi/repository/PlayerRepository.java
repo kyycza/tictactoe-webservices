@@ -13,4 +13,6 @@ public interface PlayerRepository {
 
     /** Adds the game ID to <playerid>.txt if it isn't there yet. */
     void addGame(String playerid, String gameid);
+
+    boolean isPlayer(String id);
 }

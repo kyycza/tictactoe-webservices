@@ -13,9 +13,10 @@ import javax.ws.rs.core.Response;
 @Path("/v1/health")
 public class HealthController {
 
-    private HealthService healthService;
+    private final HealthService healthService;
 
     public HealthController() {
+        this.healthService = null;
     }
 
     @Inject

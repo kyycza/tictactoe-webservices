@@ -17,10 +17,10 @@ import java.util.Optional;
 @ApplicationScoped
 public class GameRepositoryImpl implements GameRepository {
 
-    private FileStorage fileStorage;
+    private final FileStorage fileStorage;
 
-    /** Needed by CDI. */
     protected GameRepositoryImpl() {
+        this.fileStorage = null;
     }
 
     @Inject
@@ -31,8 +31,8 @@ public class GameRepositoryImpl implements GameRepository {
     @Override
     public Optional<List<Move>> findMovesByGameId(String gameid) {
         Optional<List<String>> lines = fileStorage.readLines(gameid);
-        if (!lines.isPresent()) {
-            return Optional.empty();
+        if (!lines.isPresent() || isPlayerLines(lines.get())) {
+            return Optional.empty(); // no file, or it's a player's file, not a game
         }
         List<Move> moves = new ArrayList<>();
         int lineNumber = 0;
@@ -51,5 +51,26 @@ public class GameRepositoryImpl implements GameRepository {
     @Override
     public void saveMove(Move move) {
         fileStorage.appendLine(move.getGameid(), MoveLineParser.toLine(move));
+    }
+
+    @Override
+    public List<String> findAllGameIds() {
+        List<String> gameIds = new ArrayList<>();
+        for (String id : fileStorage.listIds()) {
+            if (isGame(id)) {
+                gameIds.add(id);
+            }
+        }
+        return gameIds;
+    }
+
+    @Override
+    public boolean isGame(String id) {
+        List<String> lines = fileStorage.readLines(id).orElse(new ArrayList<>());
+        return !lines.isEmpty() && lines.get(0).contains(AppConstants.FIELD_DELIMITER);
+    }
+
+    private boolean isPlayerLines(List<String> lines) {
+        return !lines.isEmpty() && !lines.get(0).contains(AppConstants.FIELD_DELIMITER);
     }
 }

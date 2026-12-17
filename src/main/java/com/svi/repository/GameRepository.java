@@ -13,6 +13,9 @@ public interface GameRepository {
     /** The moves of a game in the order they were saved, or empty if <gameid>.txt doesn't exist. */
     Optional<List<Move>> findMovesByGameId(String gameid);
 
-    /** Adds the move as one line to <gameid>.txt. */
     void saveMove(Move move);
+
+    List<String> findAllGameIds();
+
+    boolean isGame(String id);
 }
