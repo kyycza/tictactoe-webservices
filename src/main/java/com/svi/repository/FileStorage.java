@@ -8,4 +8,6 @@ public interface FileStorage {
     Optional<List<String>> readLines(String id);
 
     void appendLine (String id, String line);
+
+    List<String> listIds();
 }
