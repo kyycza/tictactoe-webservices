@@ -103,13 +103,16 @@ creates the folder again.
 ## 4. API
 
 All requests and responses are JSON. Every response has a `msg`.
-Error responses can also have `details`, which lists exactly what was wrong.
+400 and 404 responses can also have `details`, which lists exactly what was wrong.
+500 responses only have the `msg`; the technical cause is written to Payara's `server.log`.
 
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/v1/games/save` | Save one move of a game |
 | GET | `/v1/games/{gameid}` | Return the moves of a game, oldest first |
 | GET | `/v1/players/{playerid}/games` | List all games of a player |
+| GET | `/v1/games` | List all saved games |
+| GET | `/v1/players` | List all players found in the records |
 | GET | `/v1/health` | Check that the service is running |
 
 ### POST /v1/games/save
@@ -137,6 +140,10 @@ Request (`Content-Type: application/json`):
 
 A move is also rejected when the cell is taken, the same symbol moves twice in a row, a player
 switches symbol, another player already has that symbol, or the game is already finished.
+
+Game files and player files share the `records` folder, so an ID can't be both: `gameid` and
+`playerid` must differ, a `gameid` can't be an existing player's ID, and a `playerid` can't be an
+existing game's ID.
 
 | Code | `msg` | When |
 |---|---|---|
@@ -178,6 +185,36 @@ Both GET endpoints answer:
 | 404 | Record not found. | The `.txt` file doesn't exist |
 | 500 | The server ran into an unexpected exception. | A file could not be read |
 
+### GET /v1/games
+
+```json
+{ "list": [ { "gameid": "e35f5f93-51f7-4854-af72-fccc6f13bb55" } ], "msg": "Records found." }
+```
+
+Lists the IDs of all game files. Game files and player files are both `<uuid>.txt`; a game file
+is recognized by its lines, which have commas.
+
+### GET /v1/players
+
+```json
+{
+  "list": [
+    { "playerid": "5a1c2f0e-8b7d-4c3a-9e6f-2d4b8a7c1e90", "playerName": "Kyle" }
+  ],
+  "msg": "Records found."
+}
+```
+
+Lists every player found in the game files, with the name they last played under, sorted by name.
+
+Both list endpoints answer:
+
+| Code | `msg` | When |
+|---|---|---|
+| 200 | Records found. | |
+| 404 | Record not found. | No games (or players) are saved yet |
+| 500 | The server ran into an unexpected exception. | A file could not be read |
+
 ### Any endpoint
 
 | Code | `msg` | When |
@@ -192,7 +229,7 @@ Both GET endpoints answer:
 1. **Import** `postman` (Postman Collection v2.1).
 2. Deploy the service, then **Run collection**.
 
-The collection covers all endpoints and error scenarios (25 requests). Each one tests its
+The collection covers all endpoints and error scenarios (29 requests). Each one tests its
 status code and `msg`. A new `gameid` is generated on every run, so it can be run repeatedly.
 The base URL is the collection variable `baseUrl`.
 
@@ -215,15 +252,14 @@ tictactoe-webservices/
     repository/ + impl/                FileStorage, GameRepository, PlayerRepository: the .txt files
     dto/request/                       SaveMoveRequest with its validation rules
     dto/response/                      ApiResponse, MessageResponse, ErrorResponse, MoveResponse,
-                                       GameResponse, HealthResponse
+                                       GameResponse, PlayerResponse, HealthResponse
     model/                             Move
     enums/                             Symbol (X, O), HealthStatus (UP, DOWN)
     constant/                          AppConstants, ContextKeys, ResponseMessages, ErrorMessages
     exceptions/                        RecordNotFoundException, InvalidMoveException, StorageException
     mapper/                            one ExceptionMapper per exception, GlobalExceptionMapper,
-                                       ErrorResponseBuilder
-    utils/                             DateUtils, MoveLineParser, MoveConverter, GameRules,
-                                       ValidationUtils
+                                       ErrorResponseBuilder, MoveConverter (request -> model -> response)
+    utils/                             DateUtils, MoveLineParser, GameRules, ValidationUtils
 ```
 
 ### Request flow

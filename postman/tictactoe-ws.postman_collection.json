@@ -407,6 +407,82 @@
             },
             "description": "Sorted by datesave, oldest first."
           }
+        },
+        {
+          "name": "All games",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", () => pm.expect(pm.response.json().msg).to.eql(\"Records found.\"));",
+                  "pm.test(\"list has this run's game\", () => pm.expect(pm.response.json().list.map(g => g.gameid)).to.include(pm.collectionVariables.get(\"gameid\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/games",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "games"
+              ]
+            },
+            "description": "Every saved game (the IDs of all game files)."
+          }
+        },
+        {
+          "name": "All players",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"msg is \\\"Records found.\\\"\", () => pm.expect(pm.response.json().msg).to.eql(\"Records found.\"));",
+                  "pm.test(\"list has player X with a name\", () => {",
+                  "  const player = pm.response.json().list.find(p => p.playerid === pm.collectionVariables.get(\"playerX\"));",
+                  "  pm.expect(player).to.exist;",
+                  "  pm.expect(player.playerName).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/players",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "players"
+              ]
+            },
+            "description": "Every player found in the game files, with the name they last played under."
+          }
         }
       ]
     },
@@ -901,6 +977,106 @@
               ]
             },
             "description": ""
+          }
+        },
+        {
+          "name": "400 - same gameid and playerid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", () => pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"));",
+                  "pm.test(\"details say why\", () => pm.expect(pm.response.json().details).to.include(\"gameid and playerid must be different.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{playerO}}\",\n  \"playerid\": \"{{playerO}}\",\n  \"playerName\": \"Bea\",\n  \"symbol\": \"O\",\n  \"location\": 2,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "games",
+                "save"
+              ]
+            },
+            "description": "A game file and a player file can't share the same <id>.txt."
+          }
+        },
+        {
+          "name": "400 - gameid already used by a player",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"msg is \\\"Record could not be saved.\\\"\", () => pm.expect(pm.response.json().msg).to.eql(\"Record could not be saved.\"));",
+                  "pm.test(\"details say why\", () => pm.expect(pm.response.json().details).to.include(\"gameid is already used by a player.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameid\": \"{{playerX}}\",\n  \"playerid\": \"{{playerO}}\",\n  \"playerName\": \"Bea\",\n  \"symbol\": \"O\",\n  \"location\": 2,\n  \"datesave\": \"2021-11-11 01:00:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/games/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "games",
+                "save"
+              ]
+            },
+            "description": "Player X's file exists, so its ID can't become a game's ID."
           }
         },
         {
