@@ -23,7 +23,7 @@ final class ErrorResponseBuilder {
     }
 
     static Response build(Response.Status status, String msg, String detail) {
-        List<String> details = detail == null ? Collections.emptyList() : Collections.singletonList(detail);
+        List<String> details = detail == null ? null : Collections.singletonList(detail);
         return build(status, msg, details);
     }
 }

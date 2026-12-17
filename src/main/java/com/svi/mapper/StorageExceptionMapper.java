@@ -17,6 +17,6 @@ public class StorageExceptionMapper implements ExceptionMapper<StorageException>
     @Override
     public Response toResponse(StorageException e) {
         LOG.log(Level.SEVERE, e.getMessage(), e);
-        return ErrorResponseBuilder.build(Response.Status.INTERNAL_SERVER_ERROR, ResponseMessages.SERVER_ERROR, e.getMessage());
+        return ErrorResponseBuilder.build(Response.Status.INTERNAL_SERVER_ERROR, ResponseMessages.SERVER_ERROR, (String) null);
     }
 }

@@ -14,7 +14,6 @@ public class ErrorResponse {
     private List<String> details;
 
     public ErrorResponse() {
-        this.details = new ArrayList<>();
     }
 
     public ErrorResponse(String msg, List<String> details) {
